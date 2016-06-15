@@ -154,6 +154,13 @@ class TestOp:
         assert (result == self.do(op=Inflation({
         })))
 
+    def test_manage_data(self):
+        result = b'AAAAANNSjN1wrdfixw+4w0zmKXvxxikg6EKMi9SW1DnNPhNjAAAAZAAAAAAAAAACAAAAAAAAAAAAAAABAAAAAAAAAAoAAAAiMUtGSEU3dzhCaGFFTkFzd3dyeWFvY2NEYjZxY1Q2RGJZWQAAAAAAAQAAADhHREpWRkRHNU9DVzVQWVdIQjY0TUdUSEdGRjU3RFJSSkVEVUVGREVMMlNMTklPT05IWUpXSEEzWgAAAAAAAAABzT4TYwAAAECUCZhaxDGYHBBGS5UkvEWzrZvpg4zHB3joSkyFIA3GwCKKIwbLJiJrJT2seTcbCe/HOWowvgf3L/zo5LLXoPwH'
+        assert (result == self.do(op=ManageData({
+            'data_name': '1KFHE7w8BhaENAswwryaoccDb6qcT6DbYY',
+            'data_value': self.source,
+        })))
+
 
 class TestTx:
     def __init__(self):
