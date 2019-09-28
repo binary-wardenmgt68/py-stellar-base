@@ -40,6 +40,12 @@ class PathPayment(Operation):
         path: List[Asset],
         source: str = None,
     ) -> None:
+        warnings.warn(
+            "Will be removed in version v2.0.0-alpha6, "
+            "use stellar_sdk.operation.PathPaymentStrictReceive",
+            DeprecationWarning,
+        )
+
         super().__init__(source)
         check_ed25519_public_key(destination)
         check_amount(send_max)
@@ -53,7 +59,7 @@ class PathPayment(Operation):
 
     @classmethod
     def _type_code(cls) -> int:
-        return Xdr.const.PATH_PAYMENT
+        return -1
 
     def _to_operation_body(self) -> Xdr.nullclass:
         destination = Keypair.from_public_key(self.destination).xdr_account_id()
@@ -61,7 +67,7 @@ class PathPayment(Operation):
         dest_asset = self.dest_asset.to_xdr_object()
         path = [asset.to_xdr_object() for asset in self.path]
 
-        path_payment = Xdr.types.PathPaymentOp(
+        path_payment_strict_receive_op = Xdr.types.PathPaymentStrictReceiveOp(
             send_asset,
             Operation.to_xdr_amount(self.send_max),
             destination,
@@ -70,8 +76,8 @@ class PathPayment(Operation):
             path,
         )
         body = Xdr.nullclass()
-        body.type = Xdr.const.PATH_PAYMENT
-        body.pathPaymentOp = path_payment
+        body.type = Xdr.const.PATH_PAYMENT_STRICT_RECEIVE
+        body.pathPaymentStrictReceiveOp = path_payment_strict_receive_op
         return body
 
     @classmethod
@@ -84,25 +90,25 @@ class PathPayment(Operation):
         """
         source = Operation.get_source_from_xdr_obj(operation_xdr_object)
         destination = StrKey.encode_ed25519_public_key(
-            operation_xdr_object.body.pathPaymentOp.destination.ed25519
+            operation_xdr_object.body.pathPaymentStrictReceiveOp.destination.ed25519
         )
 
         send_asset = Asset.from_xdr_object(
-            operation_xdr_object.body.pathPaymentOp.sendAsset
+            operation_xdr_object.body.pathPaymentStrictReceiveOp.sendAsset
         )
         dest_asset = Asset.from_xdr_object(
-            operation_xdr_object.body.pathPaymentOp.destAsset
+            operation_xdr_object.body.pathPaymentStrictReceiveOp.destAsset
         )
         send_max = Operation.from_xdr_amount(
-            operation_xdr_object.body.pathPaymentOp.sendMax
+            operation_xdr_object.body.pathPaymentStrictReceiveOp.sendMax
         )
         dest_amount = Operation.from_xdr_amount(
-            operation_xdr_object.body.pathPaymentOp.destAmount
+            operation_xdr_object.body.pathPaymentStrictReceiveOp.destAmount
         )
 
         path = []
-        if operation_xdr_object.body.pathPaymentOp.path:
-            for x in operation_xdr_object.body.pathPaymentOp.path:
+        if operation_xdr_object.body.pathPaymentStrictReceiveOp.path:
+            for x in operation_xdr_object.body.pathPaymentStrictReceiveOp.path:
                 path.append(Asset.from_xdr_object(x))
 
         return cls(
