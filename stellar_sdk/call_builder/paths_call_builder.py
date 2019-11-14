@@ -1,3 +1,4 @@
+import warnings
 from typing import Union
 
 from ..asset import Asset
@@ -33,6 +34,13 @@ class PathsCallBuilder(BaseCallBuilder):
         destination_asset: Asset,
         destination_amount: str,
     ) -> None:
+
+        warnings.warn(
+            "Will be removed in version v2.1.0, "
+            "use stellar_sdk.call_builder.StrictReceivePathsCallBuilder",
+            DeprecationWarning,
+        )
+
         super().__init__(horizon_url, client)
         self.endpoint: str = "paths"
         params = {
