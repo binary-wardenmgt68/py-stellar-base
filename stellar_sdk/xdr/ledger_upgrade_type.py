@@ -20,7 +20,8 @@ class LedgerUpgradeType(IntEnum):
             LEDGER_UPGRADE_VERSION = 1,
             LEDGER_UPGRADE_BASE_FEE = 2,
             LEDGER_UPGRADE_MAX_TX_SET_SIZE = 3,
-            LEDGER_UPGRADE_BASE_RESERVE = 4
+            LEDGER_UPGRADE_BASE_RESERVE = 4,
+            LEDGER_UPGRADE_FLAGS = 5
         };
     """
 
@@ -28,6 +29,7 @@ class LedgerUpgradeType(IntEnum):
     LEDGER_UPGRADE_BASE_FEE = 2
     LEDGER_UPGRADE_MAX_TX_SET_SIZE = 3
     LEDGER_UPGRADE_BASE_RESERVE = 4
+    LEDGER_UPGRADE_FLAGS = 5
 
     def pack(self, packer: Packer) -> None:
         packer.pack_int(self.value)
