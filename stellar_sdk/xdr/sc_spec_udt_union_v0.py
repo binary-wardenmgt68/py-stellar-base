@@ -16,6 +16,7 @@ class SCSpecUDTUnionV0:
 
         struct SCSpecUDTUnionV0
         {
+            string lib<80>;
             string name<60>;
             SCSpecUDTUnionCaseV0 cases<50>;
         };
@@ -23,6 +24,7 @@ class SCSpecUDTUnionV0:
 
     def __init__(
         self,
+        lib: bytes,
         name: bytes,
         cases: List[SCSpecUDTUnionCaseV0],
     ) -> None:
@@ -31,10 +33,12 @@ class SCSpecUDTUnionV0:
             raise ValueError(
                 f"The maximum length of `cases` should be {_expect_max_length}, but got {len(cases)}."
             )
+        self.lib = lib
         self.name = name
         self.cases = cases
 
     def pack(self, packer: Packer) -> None:
+        String(self.lib, 80).pack(packer)
         String(self.name, 60).pack(packer)
         packer.pack_uint(len(self.cases))
         for cases_item in self.cases:
@@ -42,12 +46,14 @@ class SCSpecUDTUnionV0:
 
     @classmethod
     def unpack(cls, unpacker: Unpacker) -> "SCSpecUDTUnionV0":
+        lib = String.unpack(unpacker)
         name = String.unpack(unpacker)
         length = unpacker.unpack_uint()
         cases = []
         for _ in range(length):
             cases.append(SCSpecUDTUnionCaseV0.unpack(unpacker))
         return cls(
+            lib=lib,
             name=name,
             cases=cases,
         )
@@ -74,10 +80,15 @@ class SCSpecUDTUnionV0:
     def __eq__(self, other: object):
         if not isinstance(other, self.__class__):
             return NotImplemented
-        return self.name == other.name and self.cases == other.cases
+        return (
+            self.lib == other.lib
+            and self.name == other.name
+            and self.cases == other.cases
+        )
 
     def __str__(self):
         out = [
+            f"lib={self.lib}",
             f"name={self.name}",
             f"cases={self.cases}",
         ]

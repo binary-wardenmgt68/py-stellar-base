@@ -14,26 +14,24 @@ class Auth:
 
         struct Auth
         {
-            // Empty message, just to confirm
-            // establishment of MAC keys.
-            int unused;
+            int flags;
         };
     """
 
     def __init__(
         self,
-        unused: int,
+        flags: int,
     ) -> None:
-        self.unused = unused
+        self.flags = flags
 
     def pack(self, packer: Packer) -> None:
-        Integer(self.unused).pack(packer)
+        Integer(self.flags).pack(packer)
 
     @classmethod
     def unpack(cls, unpacker: Unpacker) -> "Auth":
-        unused = Integer.unpack(unpacker)
+        flags = Integer.unpack(unpacker)
         return cls(
-            unused=unused,
+            flags=flags,
         )
 
     def to_xdr_bytes(self) -> bytes:
@@ -58,10 +56,10 @@ class Auth:
     def __eq__(self, other: object):
         if not isinstance(other, self.__class__):
             return NotImplemented
-        return self.unused == other.unused
+        return self.flags == other.flags
 
     def __str__(self):
         out = [
-            f"unused={self.unused}",
+            f"flags={self.flags}",
         ]
         return f"<Auth [{', '.join(out)}]>"
