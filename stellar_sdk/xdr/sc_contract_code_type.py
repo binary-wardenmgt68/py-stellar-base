@@ -13,12 +13,12 @@ class SCContractCodeType(IntEnum):
 
         enum SCContractCodeType
         {
-            SCCONTRACT_CODE_WASM = 0,
+            SCCONTRACT_CODE_WASM_REF = 0,
             SCCONTRACT_CODE_TOKEN = 1
         };
     """
 
-    SCCONTRACT_CODE_WASM = 0
+    SCCONTRACT_CODE_WASM_REF = 0
     SCCONTRACT_CODE_TOKEN = 1
 
     def pack(self, packer: Packer) -> None:

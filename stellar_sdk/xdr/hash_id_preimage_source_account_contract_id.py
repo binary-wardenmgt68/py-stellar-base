@@ -4,6 +4,7 @@ import base64
 from xdrlib import Packer, Unpacker
 
 from .account_id import AccountID
+from .hash import Hash
 from .uint256 import Uint256
 
 __all__ = ["HashIDPreimageSourceAccountContractID"]
@@ -15,6 +16,7 @@ class HashIDPreimageSourceAccountContractID:
 
         struct
             {
+                Hash networkID;
                 AccountID sourceAccount;
                 uint256 salt;
             }
@@ -22,21 +24,26 @@ class HashIDPreimageSourceAccountContractID:
 
     def __init__(
         self,
+        network_id: Hash,
         source_account: AccountID,
         salt: Uint256,
     ) -> None:
+        self.network_id = network_id
         self.source_account = source_account
         self.salt = salt
 
     def pack(self, packer: Packer) -> None:
+        self.network_id.pack(packer)
         self.source_account.pack(packer)
         self.salt.pack(packer)
 
     @classmethod
     def unpack(cls, unpacker: Unpacker) -> "HashIDPreimageSourceAccountContractID":
+        network_id = Hash.unpack(unpacker)
         source_account = AccountID.unpack(unpacker)
         salt = Uint256.unpack(unpacker)
         return cls(
+            network_id=network_id,
             source_account=source_account,
             salt=salt,
         )
@@ -63,10 +70,15 @@ class HashIDPreimageSourceAccountContractID:
     def __eq__(self, other: object):
         if not isinstance(other, self.__class__):
             return NotImplemented
-        return self.source_account == other.source_account and self.salt == other.salt
+        return (
+            self.network_id == other.network_id
+            and self.source_account == other.source_account
+            and self.salt == other.salt
+        )
 
     def __str__(self):
         out = [
+            f"network_id={self.network_id}",
             f"source_account={self.source_account}",
             f"salt={self.salt}",
         ]
