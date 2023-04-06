@@ -4,7 +4,7 @@ import base64
 from xdrlib import Packer, Unpacker
 
 from .contract_id import ContractID
-from .sc_contract_code import SCContractCode
+from .sc_contract_executable import SCContractExecutable
 
 __all__ = ["CreateContractArgs"]
 
@@ -16,14 +16,14 @@ class CreateContractArgs:
         struct CreateContractArgs
         {
             ContractID contractID;
-            SCContractCode source;
+            SCContractExecutable source;
         };
     """
 
     def __init__(
         self,
         contract_id: ContractID,
-        source: SCContractCode,
+        source: SCContractExecutable,
     ) -> None:
         self.contract_id = contract_id
         self.source = source
@@ -35,7 +35,7 @@ class CreateContractArgs:
     @classmethod
     def unpack(cls, unpacker: Unpacker) -> "CreateContractArgs":
         contract_id = ContractID.unpack(unpacker)
-        source = SCContractCode.unpack(unpacker)
+        source = SCContractExecutable.unpack(unpacker)
         return cls(
             contract_id=contract_id,
             source=source,

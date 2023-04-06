@@ -4,6 +4,7 @@ import base64
 from xdrlib import Packer, Unpacker
 
 from .base import String
+from .constants import *
 
 __all__ = ["SCSymbol"]
 
@@ -12,14 +13,14 @@ class SCSymbol:
     """
     XDR Source Code::
 
-        typedef string SCSymbol<10>;
+        typedef string SCSymbol<SCSYMBOL_LIMIT>;
     """
 
     def __init__(self, sc_symbol: bytes) -> None:
         self.sc_symbol = sc_symbol
 
     def pack(self, packer: Packer) -> None:
-        String(self.sc_symbol, 10).pack(packer)
+        String(self.sc_symbol, SCSYMBOL_LIMIT).pack(packer)
 
     @classmethod
     def unpack(cls, unpacker: Unpacker) -> "SCSymbol":
