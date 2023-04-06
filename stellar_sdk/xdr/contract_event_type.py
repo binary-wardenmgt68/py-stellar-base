@@ -14,12 +14,14 @@ class ContractEventType(IntEnum):
         enum ContractEventType
         {
             SYSTEM = 0,
-            CONTRACT = 1
+            CONTRACT = 1,
+            DIAGNOSTIC = 2
         };
     """
 
     SYSTEM = 0
     CONTRACT = 1
+    DIAGNOSTIC = 2
 
     def pack(self, packer: Packer) -> None:
         packer.pack_int(self.value)
