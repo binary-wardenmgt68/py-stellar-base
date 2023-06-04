@@ -3,6 +3,7 @@
 import base64
 from xdrlib3 import Packer, Unpacker
 
+from .int64 import Int64
 from .uint64 import Uint64
 
 __all__ = ["Int128Parts"]
@@ -13,33 +14,30 @@ class Int128Parts:
     XDR Source Code::
 
         struct Int128Parts {
-            // Both signed and unsigned 128-bit ints
-            // are transported in a pair of uint64s
-            // to reduce the risk of sign-extension.
+            int64 hi;
             uint64 lo;
-            uint64 hi;
         };
     """
 
     def __init__(
         self,
+        hi: Int64,
         lo: Uint64,
-        hi: Uint64,
     ) -> None:
-        self.lo = lo
         self.hi = hi
+        self.lo = lo
 
     def pack(self, packer: Packer) -> None:
-        self.lo.pack(packer)
         self.hi.pack(packer)
+        self.lo.pack(packer)
 
     @classmethod
     def unpack(cls, unpacker: Unpacker) -> "Int128Parts":
+        hi = Int64.unpack(unpacker)
         lo = Uint64.unpack(unpacker)
-        hi = Uint64.unpack(unpacker)
         return cls(
-            lo=lo,
             hi=hi,
+            lo=lo,
         )
 
     def to_xdr_bytes(self) -> bytes:
@@ -64,11 +62,11 @@ class Int128Parts:
     def __eq__(self, other: object):
         if not isinstance(other, self.__class__):
             return NotImplemented
-        return self.lo == other.lo and self.hi == other.hi
+        return self.hi == other.hi and self.lo == other.lo
 
     def __str__(self):
         out = [
-            f"lo={self.lo}",
             f"hi={self.hi}",
+            f"lo={self.lo}",
         ]
         return f"<Int128Parts [{', '.join(out)}]>"
