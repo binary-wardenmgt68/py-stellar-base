@@ -1,35 +1,32 @@
 from __future__ import annotations
 
-import copy
 import json
-import uuid
-from typing import TYPE_CHECKING, Sequence, Type
+from typing import TYPE_CHECKING, Type
 
 from . import Keypair
 from . import xdr as stellar_xdr
 from .account import Account
 from .address import Address
+from .base_soroban_server import (
+    Durability,
+    _assemble_transaction,
+    _generate_unique_request_id,
+)
 from .client.requests_client import RequestsClient
 from .exceptions import (
     AccountNotFoundException,
     PrepareTransactionException,
     SorobanRpcErrorResponse,
 )
-from .operation import InvokeHostFunction
 from .soroban_rpc import *
 
 if TYPE_CHECKING:
     from .client.base_sync_client import BaseSyncClient
     from .transaction_envelope import TransactionEnvelope
 
-__all__ = ["SorobanServer"]
+__all__ = ["SorobanServer", "Durability"]
 
 V = TypeVar("V")
-
-
-class Durability(Enum):
-    TEMPORARY = "temporary"
-    PERSISTENT = "persistent"
 
 
 class SorobanServer:
@@ -332,7 +329,8 @@ class SorobanServer:
             raise SorobanRpcErrorResponse(
                 response.error.code, response.error.message, response.error.data
             )
-        return response.result  # type: ignore[return-value]
+        assert response.result is not None
+        return response.result
 
     def __enter__(self) -> "SorobanServer":
         return self
@@ -342,43 +340,3 @@ class SorobanServer:
 
     def __str__(self):
         return f"<SorobanServer [server_url={self.server_url}, client={self._client}]>"
-
-
-def _generate_unique_request_id() -> str:
-    return uuid.uuid4().hex
-
-
-def _assemble_transaction(
-    transaction_envelope: TransactionEnvelope,
-    simulation: SimulateTransactionResponse,
-) -> TransactionEnvelope:
-    # TODO: add support for FeeBumpTransactionEnvelope
-    if not transaction_envelope.transaction.is_soroban_transaction():
-        raise ValueError(
-            "Unsupported transaction: must contain exactly one operation of "
-            "type RestoreFootprint, InvokeHostFunction or BumpFootprintExpiration"
-        )
-
-    min_resource_fee = simulation.min_resource_fee
-    assert simulation.transaction_data is not None
-    soroban_data = stellar_xdr.SorobanTransactionData.from_xdr(
-        simulation.transaction_data
-    )
-    te = copy.deepcopy(transaction_envelope)
-    te.signatures = []
-    assert min_resource_fee is not None
-    te.transaction.fee += min_resource_fee
-    te.transaction.soroban_data = soroban_data
-
-    op = te.transaction.operations[0]
-
-    if isinstance(op, InvokeHostFunction):
-        if not simulation.results or len(simulation.results) != 1:
-            raise ValueError(f"Simulation results invalid: {simulation.results}")
-
-        if not op.auth and simulation.results[0].auth:
-            op.auth = [
-                stellar_xdr.SorobanAuthorizationEntry.from_xdr(xdr)
-                for xdr in simulation.results[0].auth
-            ]
-    return te
